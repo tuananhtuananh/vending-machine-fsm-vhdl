@@ -1,8 +1,8 @@
 # Proteus temporary, backup, and workspace files
 *.workspace
 Project Backups/
-*[Autosaved]*.pdsprj
-*[backup*]*.pdsprj
+*\[Autosaved\]*.pdsprj
+*\[backup*\]*.pdsprj
 *.pdsbak
 Last Loaded*.DBK
 Backup Of*.DBK
