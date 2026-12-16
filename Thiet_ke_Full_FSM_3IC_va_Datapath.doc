@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40" lang="vi">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>Thiết Kế Trọn Bộ Máy Bán Hàng Tự Động: FSM 3 IC + Khối Dữ Liệu 4 IC</title>
+<!--[if gte mso 9]>
+<xml>
+ <w:WordDocument>
+  <w:View>Print</w:View>
+  <w:Zoom>100</w:Zoom>
+  <w:DoNotOptimizeForBrowser/>
+ </w:WordDocument>
+</xml>
+<![endif]-->
+<style>
+  @page Section1 {
+    size: 21cm 29.7cm;
+    margin: 2cm 2cm 2cm 2.5cm;
+    mso-header-margin: 1.25cm;
+    mso-footer-margin: 1.25cm;
+  }
+  div.Section1 { page: Section1; }
+  body {
+    font-family: "Times New Roman", serif;
+    font-size: 12pt;
+    line-height: 1.38;
+    color: #111111;
+  }
+  h1 {
+    text-align: center;
+    font-size: 16.5pt;
+    font-weight: bold;
+    color: #1F3864;
+    margin-top: 0;
+    margin-bottom: 6pt;
+    text-transform: uppercase;
+  }
+  p.subtitle {
+    text-align: center;
+    font-style: italic;
+    color: #444444;
+    margin-top: 0;
+    margin-bottom: 14pt;
+    font-size: 11.5pt;
+  }
+  h2 {
+    font-size: 13.5pt;
+    font-weight: bold;
+    color: #1F3864;
+    border-bottom: 1.5pt solid #1F3864;
+    padding-bottom: 3pt;
+    margin-top: 16pt;
+    margin-bottom: 8pt;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 12pt;
+    font-weight: bold;
+    color: #2F5496;
+    margin-top: 12pt;
+    margin-bottom: 6pt;
+    page-break-after: avoid;
+  }
+  p { margin-top: 4pt; margin-bottom: 6pt; text-align: justify; }
+  ul, ol { margin-top: 4pt; margin-bottom: 8pt; padding-left: 20pt; }
+  li { margin-bottom: 4pt; }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-top: 6pt;
+    margin-bottom: 10pt;
+    font-size: 10.5pt;
+  }
+  th, td {
+    border: 1pt solid #555555;
+    padding: 4.5pt 6pt;
+    vertical-align: middle;
+  }
+  th {
+    background-color: #D9E2F3;
+    color: #1F3864;
+    font-weight: bold;
+    text-align: center;
+  }
+  td.c { text-align: center; }
+  .callout {
+    background-color: #F2F6FC;
+    border-left: 3pt solid #2F5496;
+    padding: 8pt 10pt;
+    margin: 8pt 0;
+    font-size: 11pt;
+  }
+  .bar { text-decoration: overline; }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 10pt;
+    background-color: #F1F5F9;
+    padding: 1pt 3pt;
+  }
+  pre {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8.2pt;
+    line-height: 1.25;
+    background-color: #F8FAFC;
+    border: 1pt solid #94A3B8;
+    padding: 8pt;
+    margin: 8pt 0;
+    white-space: pre;
+    overflow: hidden;
+  }
+</style>
+</head>
+<body>
+<div class="Section1">
+
+<h1>THIẾT KẾ TRỌN BỘ MÁY BÁN HÀNG TỰ ĐỘNG:<br>FSM 3 IC + KHỐI DỮ LIỆU 4 IC (TỔNG 7 IC)</h1>
+<p class="subtitle">Hướng dẫn chi tiết thiết kế, nối chân Proteus, kịch bản test và danh sách linh kiện hàn mạch thật</p>
+
+<h2>1. Quy ước bài toán &amp; Sơ đồ khối tổng thể</h2>
+
+<h3>1.1. Quy ước đơn vị tiền tệ (4-bit nhị phân)</h3>
+<p>Để mạch gọn nhất và chỉ dùng 4 bit (<code>M3 M2 M1 M0</code>), quy ước <b>1 đơn vị = 5.000đ</b>:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Đại lượng</th>
+      <th>Giá trị thực</th>
+      <th>Mã nhị phân 4-bit (bit3..bit0)</th>
+      <th>Ghi chú</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><b>Xu 5k (<code>C5</code>)</b></td><td class="c">5.000đ</td><td class="c"><code>+0001</code> (+1)</td><td>Đưa vào ngõ B0 của bộ cộng</td></tr>
+    <tr><td><b>Xu 10k (<code>C10</code>)</b></td><td class="c">10.000đ</td><td class="c"><code>+0010</code> (+2)</td><td>Đưa vào ngõ B1 của bộ cộng</td></tr>
+    <tr><td><b>Giá sản phẩm</b></td><td class="c"><b>15.000đ</b></td><td class="c"><b><code>0011</code> (3)</b></td><td>Cố định ở ngõ B của <code>74HC85</code></td></tr>
+    <tr><td><b>Đủ tiền vừa khít</b></td><td class="c">15.000đ</td><td class="c"><code>M = 0011</code> (3)</td><td><code>EQ = 1</code> &rarr; <code>G = 1</code> (nhả hàng, không thừa)</td></tr>
+    <tr><td><b>Dư tiền (trả thừa 5k)</b></td><td class="c">20.000đ</td><td class="c"><code>M = 0100</code> (4)</td><td><code>GT = 1</code> &rarr; <code>G = 1</code> (nhả hàng + sáng đèn <code>THUA_5K</code>)</td></tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <b>Lưu ý thao tác nhét xu:</b> Tại một nhịp <code>CLK</code> ở trạng thái chờ <code>S0</code>, chỉ bật <b>1 trong 3 nút</b> (<code>C5</code>, <code>C10</code>, hoặc <code>CANCEL</code>), rồi tắt về <code>0</code> sau khi đã kích xung <code>CLK</code>.
+</div>
+
+<h3>1.2. Sơ đồ khối toàn hệ thống (7 IC)</h3>
+<pre>  [C5] [C10] [CANCEL]
+    |    |      |
+    v    v      +-------------------------------&gt; ECN
+  +-------------+                                  |
+  |  U7: 74HC32 |---&gt; EX -----------------------+  |
+  |  (3 cổng OR)|                               |  |
+  +-------------+                               v  v
+         ^        +-------+    SUM[3:0]    +------------+   M[3:0]   +-----------+
+         |   G &lt;--| U6:   |&lt;---------------| U4: 74HC173|-----------&gt;| U5:       |
+         |        |74HC85 | (so sánh M&gt;=3) | Thanh ghi M|            | 74HC283   |
+         |        +-------+                +------------+            | Cộng M+Xu |
+         |            |                      ^   ^    ^              +-----------+
+         |            v (GT=1 nếu M=20k)     |   |    |                ^      ^
+         |        [LED THUA_5K]       nS0 ---+   |    +-- S3 (CLR)    [C5]   [C10]
+         |                           (Load)      |
+         |    +----------------------------------+ (CLK)
+         |    |
+         v    v
+  +-------------+   Q1, Q0   +--------------+   nS0..nS3 (tích cực 0)  +-----------+
+  | U2: 74HC153 |&lt;-----------|  U1: 74HC74  |-------------------------&gt;|U3: 74HC139|
+  | (Dual MUX   |--- D1,D0 -&gt;| (2 FF D)     |  Q1, Q0                  | Giải mã   |
+  |  4-sang-1)  |            | RSTn -&gt; S̄    |                          | &amp; đảo S3  |
+  +-------------+            +--------------+                          +-----------+
+                                                                        |  |  |  |
+                                                                       S0 S1 S2 S3</pre>
+
+<h2>2. Chi tiết Khối FSM bản 3 IC (U1, U2, U3)</h2>
+<p><b>Lý do gọn hơn bản 4 IC:</b> <code>U2 (74HC153)</code> thay thế toàn bộ 2 IC cổng tạo <code>D1, D0</code>; còn <code>U3 (74HC139)</code> vừa giải mã 4 trạng thái <code>nS0..nS3</code>, vừa tận dụng nửa 2 để đảo <code>nS3 &rarr; S3</code> (mức cao) cấp cho chân <code>CLR</code> của thanh ghi <code>74HC173</code> mà không cần thêm IC đảo.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:18%;">IC</th>
+      <th style="width:10%;">Chân</th>
+      <th style="width:18%;">Tên chân</th>
+      <th style="width:18%;">Nối tới</th>
+      <th style="width:36%;">Ghi chú</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><b>U1:A (74HC74)</b></td><td class="c">1</td><td><span class="bar">R</span> (Reset)</td><td class="c"><b>VCC</b></td><td>Giữ mức 1</td></tr>
+    <tr><td>U1:A</td><td class="c">2</td><td>D</td><td class="c"><b>D1</b></td><td>Từ chân 7 của U2</td></tr>
+    <tr><td>U1:A</td><td class="c">3</td><td>CLK</td><td class="c"><b>CLK</b></td><td>Xung nhịp</td></tr>
+    <tr><td>U1:A</td><td class="c">4</td><td><span class="bar">S</span> (Set)</td><td class="c"><b>RSTn</b></td><td>0 = Reset vào S3</td></tr>
+    <tr><td>U1:A</td><td class="c">5 / 6</td><td>Q / <span class="bar">Q</span></td><td class="c"><b>Q1</b> / NC</td><td>Bit trạng thái cao</td></tr>
+    <tr><td><b>U1:B (74HC74)</b></td><td class="c">13</td><td><span class="bar">R</span> (Reset)</td><td class="c"><b>VCC</b></td><td>Giữ mức 1</td></tr>
+    <tr><td>U1:B</td><td class="c">12</td><td>D</td><td class="c"><b>D0</b></td><td>Từ chân 9 của U2</td></tr>
+    <tr><td>U1:B</td><td class="c">11</td><td>CLK</td><td class="c"><b>CLK</b></td><td>Xung nhịp</td></tr>
+    <tr><td>U1:B</td><td class="c">10</td><td><span class="bar">S</span> (Set)</td><td class="c"><b>RSTn</b></td><td>0 = Reset vào S3</td></tr>
+    <tr><td>U1:B</td><td class="c">9 / 8</td><td>Q / <span class="bar">Q</span></td><td class="c"><b>Q0</b> / NC</td><td>Bit trạng thái thấp</td></tr>
+    <tr><td>U1 (nguồn)</td><td class="c">14 / 7</td><td>VCC / GND</td><td class="c"><b>+5V / GND</b></td><td></td></tr>
+
+    <tr><td><b>U2 (74HC153)</b></td><td class="c">1 / 15</td><td>1<span class="bar">G</span> / 2<span class="bar">G</span></td><td class="c"><b>GND</b></td><td>Luôn bật cả 2 bộ MUX</td></tr>
+    <tr><td>U2</td><td class="c">2 / 14</td><td>B (S1) / A (S0)</td><td class="c"><b>Q1 / Q0</b></td><td>Chọn trạng thái hiện tại</td></tr>
+    <tr><td>U2</td><td class="c">6, 5, 4, 3</td><td>1C0, 1C1, 1C2, 1C3</td><td class="c"><b>ECN, G, VCC, GND</b></td><td>Bảng dữ liệu tạo D1</td></tr>
+    <tr><td>U2</td><td class="c">7</td><td>1Y</td><td class="c"><b>D1</b></td><td>Ngõ ra D1</td></tr>
+    <tr><td>U2</td><td class="c">10, 11, 12, 13</td><td>2C0, 2C1, 2C2, 2C3</td><td class="c"><b>EX, GND, VCC, GND</b></td><td>Bảng dữ liệu tạo D0</td></tr>
+    <tr><td>U2</td><td class="c">9</td><td>2Y</td><td class="c"><b>D0</b></td><td>Ngõ ra D0</td></tr>
+    <tr><td>U2 (nguồn)</td><td class="c">16 / 8</td><td>VCC / GND</td><td class="c"><b>+5V / GND</b></td><td></td></tr>
+
+    <tr><td><b>U3 (74HC139 - Nửa 1)</b></td><td class="c">1</td><td>1<span class="bar">G</span></td><td class="c"><b>GND</b></td><td>Luôn bật giải mã 1</td></tr>
+    <tr><td>U3</td><td class="c">2 / 3</td><td>1A / 1B</td><td class="c"><b>Q0 / Q1</b></td><td>A = LSB, B = MSB</td></tr>
+    <tr><td>U3</td><td class="c">4, 5, 6, 7</td><td>1Y0..1Y3</td><td class="c"><b>nS0, nS1, nS2, nS3</b></td><td>Ngõ ra tích cực mức 0</td></tr>
+    <tr><td><b>U3 (74HC139 - Nửa 2)</b></td><td class="c">15 / 13</td><td>2<span class="bar">G</span> / 2B</td><td class="c"><b>GND</b></td><td>Dùng làm cổng NOT đảo nS3</td></tr>
+    <tr><td>U3</td><td class="c">14</td><td>2A</td><td class="c"><b>nS3</b></td><td>Nối từ chân 7 của U3</td></tr>
+    <tr><td>U3</td><td class="c">11</td><td>2Y1</td><td class="c"><b>S3</b></td><td>= 1 khi ở S3 (nối CLR của U4)</td></tr>
+    <tr><td>U3</td><td class="c">12, 10, 9</td><td>2Y0, 2Y2, 2Y3</td><td class="c">NC</td><td>Bỏ trống</td></tr>
+    <tr><td>U3 (nguồn)</td><td class="c">16 / 8</td><td>VCC / GND</td><td class="c"><b>+5V / GND</b></td><td></td></tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <b>Cách đấu 4 đèn LED báo trạng thái cho <code>74HC139</code> (tích cực mức 0):</b> Nối <code>+5V &rarr; Trở 330&Omega; &rarr; Anốt (+) LED &rarr; Catốt (-) LED &rarr; chân nS0 / nS1 / nS2 / nS3</code>. Ở trạng thái nào thì chân đó xuống 0V làm LED sáng.
+</div>
+
+<h2>3. Chi tiết Khối Dữ Liệu 4 IC (U4, U5, U6, U7)</h2>
+<ul>
+  <li><b>Ở <code>S0 (nS0 = 0)</code>:</b> Thanh ghi <code>U4 (74HC173)</code> mở khóa nạp (<code><span class="bar">G1</span> = nS0 = 0</code>), chốt tổng <code>SUM = M + Xu</code> vào <code>M</code> khi có sườn lên <code>CLK</code>.</li>
+  <li><b>Ở <code>S1</code> và <code>S2 (nS0 = 1)</code>:</b> Thanh ghi <code>U4</code> khóa nạp nên giữ nguyên số tiền <code>M</code> hiện có để so sánh giá <code>15k</code> và báo thừa <code>5k</code>.</li>
+  <li><b>Ở <code>S3</code> (hoặc <code>RSTn = 0</code>):</b> Tín hiệu <code>S3 = 1</code> đưa vào chân <code>CLR (15)</code> của <code>U4</code> xóa ngay <code>M = 0000</code>.</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:18%;">IC</th>
+      <th style="width:12%;">Chân</th>
+      <th style="width:18%;">Tên chân</th>
+      <th style="width:20%;">Nối tới</th>
+      <th style="width:32%;">Ghi chú</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><b>U4 (74HC173)</b></td><td class="c">1, 2</td><td><span class="bar">OE1</span>, <span class="bar">OE2</span></td><td class="c"><b>GND</b></td><td>Luôn xuất M3..M0</td></tr>
+    <tr><td>U4</td><td class="c">3, 4, 5, 6</td><td>1Q..4Q</td><td class="c"><b>M0, M1, M2, M3</b></td><td>Tiền hiện có</td></tr>
+    <tr><td>U4</td><td class="c">7</td><td>CLK</td><td class="c"><b>CLK</b></td><td>Chung xung nhịp hệ thống</td></tr>
+    <tr><td>U4</td><td class="c">9 / 10</td><td><span class="bar">G1</span> / <span class="bar">G2</span></td><td class="c"><b>nS0 / GND</b></td><td>Chỉ nạp khi ở S0</td></tr>
+    <tr><td>U4</td><td class="c">14, 13, 12, 11</td><td>1D..4D</td><td class="c"><b>SUM0..SUM3</b></td><td>Từ bộ cộng U5</td></tr>
+    <tr><td>U4</td><td class="c">15</td><td>CLR</td><td class="c"><b>S3</b></td><td>Từ chân 11 của U3</td></tr>
+    <tr><td>U4 (nguồn)</td><td class="c">16 / 8</td><td>VCC / GND</td><td class="c"><b>+5V / GND</b></td><td></td></tr>
+
+    <tr><td><b>U5 (74HC283)</b></td><td class="c">5, 3, 14, 12</td><td>A1..A4</td><td class="c"><b>M0, M1, M2, M3</b></td><td>Số hạng A = tiền hiện tại</td></tr>
+    <tr><td>U5</td><td class="c">6 / 2</td><td>B1 / B2</td><td class="c"><b>C5 / C10</b></td><td>+1 (5k) / +2 (10k)</td></tr>
+    <tr><td>U5</td><td class="c">15, 11, 7</td><td>B3, B4, C0</td><td class="c"><b>GND</b></td><td></td></tr>
+    <tr><td>U5</td><td class="c">4, 1, 13, 10</td><td>&Sigma;1..&Sigma;4</td><td class="c"><b>SUM0..SUM3</b></td><td>Tổng M + Xu</td></tr>
+    <tr><td>U5</td><td class="c">9 / 16 / 8</td><td>C4 / VCC / GND</td><td class="c">NC / <b>+5V / GND</b></td><td></td></tr>
+
+    <tr><td><b>U6 (74HC85)</b></td><td class="c">10, 12, 13, 15</td><td>A0..A3</td><td class="c"><b>M0, M1, M2, M3</b></td><td>Giá trị M cần so sánh</td></tr>
+    <tr><td>U6</td><td class="c">9, 11 / 14, 1</td><td>B0, B1 / B2, B3</td><td class="c"><b>VCC / GND</b></td><td>Hằng số B = 0011 (3 = 15k)</td></tr>
+    <tr><td>U6</td><td class="c">2, 4 / 3</td><td>I(A&lt;B), I(A&gt;B) / I(A=B)</td><td class="c"><b>GND / VCC</b></td><td>Bắt buộc nối I(A=B) lên VCC</td></tr>
+    <tr><td>U6</td><td class="c">5 / 6 / 7</td><td>O(A&gt;B) / O(A=B) / O(A&lt;B)</td><td class="c"><b>GT / EQ / NC</b></td><td>GT=1 báo trả thừa 5k</td></tr>
+    <tr><td>U6 (nguồn)</td><td class="c">16 / 8</td><td>VCC / GND</td><td class="c"><b>+5V / GND</b></td><td></td></tr>
+
+    <tr><td><b>U7:A (74HC32)</b></td><td class="c">1, 2 &rarr; 3</td><td>A, B &rarr; Y</td><td class="c"><b>C5, C10 &rarr; C_ANY</b></td><td></td></tr>
+    <tr><td><b>U7:B (74HC32)</b></td><td class="c">4, 5 &rarr; 6</td><td>A, B &rarr; Y</td><td class="c"><b>C_ANY, CANCEL &rarr; EX</b></td><td>Tạo EX</td></tr>
+    <tr><td><b>U7:C (74HC32)</b></td><td class="c">9, 10 &rarr; 8</td><td>A, B &rarr; Y</td><td class="c"><b>GT, EQ &rarr; G</b></td><td>G = 1 khi M &ge; 15k</td></tr>
+    <tr><td><b>U7:D (74HC32)</b></td><td class="c">12, 13 &rarr; 11</td><td>A, B &rarr; Y</td><td class="c"><b>GND, GND &rarr; NC</b></td><td>Chống nhiễu cổng dư</td></tr>
+    <tr><td>Nối thẳng</td><td class="c">&mdash;</td><td>&mdash;</td><td class="c"><b>CANCEL &rarr; ECN</b></td><td>Nối trực tiếp</td></tr>
+    <tr><td>U7 (nguồn)</td><td class="c">14 / 7</td><td>VCC / GND</td><td class="c"><b>+5V / GND</b></td><td></td></tr>
+  </tbody>
+</table>
+
+<h2>4. Hướng dẫn dựng trên Proteus &amp; Kịch bản test</h2>
+<ol>
+  <li>Tạo project mới trong <code>D:\HUST\Dien_tu_so\Proteus\</code>, lấy 7 IC (<code>74HC74, 74HC153, 74HC139, 74HC173, 74HC283, 74HC85, 74HC32</code>), 5 <code>LOGICSTATE</code> (<code>C5, C10, CANCEL, RSTn=1, CLK=0</code>) và 9 <code>LOGICPROBE</code> (<code>nS0..nS3</code>, <code>M3..M0</code>, <code>GT</code>).</li>
+  <li><b>Test 1 (Reset):</b> Kéo <code>RSTn=0</code> &rarr; <code>nS3=0</code>, <code>M=0000</code>; trả <code>RSTn=1</code> + 1 xung <code>CLK</code> &rarr; <code>nS0=0</code>.</li>
+  <li><b>Test 2 (5k+5k+5k=15k):</b> Bật <code>C5=1</code> + 1 xung (<code>S1, M=0001</code>) &rarr; tắt <code>C5</code> + 1 xung (về <code>S0, M=0001</code>) &rarr; lặp thêm 2 lần đến <code>M=0011 (15k), G=1</code> &rarr; 1 xung sang <code>S2 (nS2=0, GT=0)</code> &rarr; 1 xung sang <code>S3</code> (xóa <code>M=0000</code>) &rarr; 1 xung về <code>S0</code>.</li>
+  <li><b>Test 3 (10k+10k=20k, thừa 5k):</b> Bật <code>C10=1</code> + 1 xung &rarr; 1 xung về <code>S0 (M=0010)</code> &rarr; bật <code>C10=1</code> + 1 xung (<code>S1, M=0100, GT=1, G=1</code>) &rarr; 1 xung sang <b><code>S2 (nS2=0)</code> đồng thời <code>GT=1</code> (trả thừa 5k)</b> &rarr; 1 xung sang <code>S3</code> (xóa <code>M</code>) &rarr; 1 xung về <code>S0</code>.</li>
+  <li><b>Test 4 (Hủy):</b> Khi đang ở <code>S0</code> có tiền trong <code>M</code>, bật <code>CANCEL=1</code> + 1 xung &rarr; nhảy thẳng <code>S3</code> xóa <code>M=0000</code> &rarr; 1 xung về <code>S0</code>.</li>
+</ol>
+
+<h2>5. Danh sách mua linh kiện &amp; Bố trí hàn board</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Linh kiện</th>
+      <th>Số lượng cần</th>
+      <th>Nên mua</th>
+      <th>Vai trò</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><b>74HC74</b> (DIP-14)</td><td class="c">1</td><td class="c">2</td><td>2 Flip-Flop FSM (U1)</td></tr>
+    <tr><td><b>74HC153</b> (DIP-16)</td><td class="c">1</td><td class="c">2</td><td>Dual 4-to-1 MUX tạo D1, D0 (U2)</td></tr>
+    <tr><td><b>74HC139</b> (DIP-16)</td><td class="c">1</td><td class="c">2</td><td>Giải mã 4 trạng thái &amp; đảo S3 (U3)</td></tr>
+    <tr><td><b>74HC173</b> (DIP-16)</td><td class="c">1</td><td class="c">2</td><td>Thanh ghi tiền 4-bit M (U4)</td></tr>
+    <tr><td><b>74HC283</b> (DIP-16)</td><td class="c">1</td><td class="c">2</td><td>Bộ cộng 4-bit M + Xu (U5)</td></tr>
+    <tr><td><b>74HC85</b> (DIP-16)</td><td class="c">1</td><td class="c">2</td><td>Bộ so sánh 4-bit M với 15k (U6)</td></tr>
+    <tr><td><b>74HC32</b> (DIP-14)</td><td class="c">1</td><td class="c">2</td><td>Cổng OR cho EX và G (U7)</td></tr>
+    <tr><td>Đế IC 16 chân / 14 chân</td><td class="c">5 / 2</td><td class="c">6 / 3</td><td>Chống quá nhiệt khi hàn</td></tr>
+    <tr><td>Mạch tạo xung CLK chống dội</td><td class="c">1 bộ</td><td class="c">1 bộ</td><td>1&times; NE555 (đế 8) + biến trở 100k&Omega; + tụ 10&micro;F + 10nF (hoặc 74HC14 + nút nhấn + 10k&Omega; + 100nF)</td></tr>
+    <tr><td>LED 5mm + Trở 330&Omega;</td><td class="c">9 + 9</td><td class="c">12 + 15</td><td>4 LED S0..S3, 4 LED M3..M0, 1 LED THUA_5K</td></tr>
+    <tr><td>DIP Switch / Nút nhấn + Trở 10k&Omega;</td><td class="c">4 + 4</td><td class="c">1 DIP 4 + 1 nút + 10 trở</td><td>C5, C10, CANCEL (kéo xuống), RSTn (kéo lên)</td></tr>
+    <tr><td>Tụ lọc 100nF (104) + Nguồn 5V + Board 9&times;15cm</td><td class="c">7 tụ + 1 bộ</td><td class="c">10 tụ + 1 bộ</td><td>Lọc nguồn sát mỗi IC, test trên breadboard trước khi hàn</td></tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <b>Mẹo xếp 7 IC thành 2 hàng thẳng trên board đục lỗ:</b><br>
+  &bull; <b>Hàng trên (FSM):</b> <code>U1 (74HC74) &rarr; U2 (74HC153) &rarr; U3 (74HC139)</code> (+ mạch clock 555).<br>
+  &bull; <b>Hàng dưới (Datapath):</b> <code>U7 (74HC32) &rarr; U5 (74HC283) &rarr; U4 (74HC173) &rarr; U6 (74HC85)</code>.<br>
+  Hai đường bus <code>+5V</code> và <code>GND</code> chạy thẳng dọc theo chân nguồn của mỗi hàng; tín hiệu <code>M3..M0</code> đi thẳng giữa <code>U4</code>, <code>U5</code>, <code>U6</code> rất gọn và ít dây chéo.
+</div>
+
+</div>
+</body>
+</html>

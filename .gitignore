@@ -1,0 +1,30 @@
+# Proteus temporary, backup, and workspace files
+*.workspace
+Project Backups/
+*[Autosaved]*.pdsprj
+*[backup*]*.pdsprj
+*.pdsbak
+Last Loaded*.DBK
+Backup Of*.DBK
+
+# Vivado & simulator generated files
+*.jou
+*.log
+*.str
+*.wdb
+*.vcd
+*.cf
+.Xil/
+*.cache/
+*.hw/
+*.ip_user_files/
+*.runs/
+*.sim/
+*.srcs/
+
+# Licenses, OS & Office temporary files
+*.lic
+Thumbs.db
+Desktop.ini
+.DS_Store
+~$*.doc*
