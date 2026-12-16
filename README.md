@@ -69,12 +69,3 @@ $$D_0 = \overline{Q_0}(Q_1 + EX)$$
 
 ### Cách 2: Chạy nhanh trên trình duyệt (EDA Playground)
 Xem chi tiết từng bước trong [`VHDL/Huong_dan_chay_VHDL.md`](VHDL/Huong_dan_chay_VHDL.md) (sử dụng trình biên dịch `GHDL` + `EPWave`).
-
----
-
-## Gợi ý bổ sung ảnh minh họa (tùy chọn)
-Bạn có thể tạo thêm thư mục `images/` và thả 3 ảnh chụp (`proteus.png`, `waveform.png`, `rtl_schematic.png`) vào rồi nhúng lên đầu file `README.md` bằng cú pháp:
-```markdown
-![Waveform Vivado](images/waveform.png)
-![RTL Schematic](images/rtl_schematic.png)
-```
