@@ -42,10 +42,10 @@ Dự án thiết kế **Máy bán hàng tự động** hoàn chỉnh ở cả ha
 | **`S3`** | `11` | Trả thừa / Xóa `M` | Xóa bất đồng bộ thanh ghi `M` về `0000`, xung kế → quay về `S0`. |
 
 ### Phương trình hàm kích (Flip-Flop D)
-$$D_1 = \overline{Q_0}(Q_1 + ECN) + \overline{Q_1}\,Q_0\,G$$
+$$D_1 = \overline{Q_0}(Q_1 + ECN) + \overline{Q_1} \cdot Q_0 \cdot G$$
 $$D_0 = \overline{Q_0}(Q_1 + EX)$$
 
-*(Với $ECN = CANCEL$, $EX = C5 + C10 + CANCEL$, $G = (M \ge 3)$.)*
+*(Với `ECN = CANCEL`, `EX = C5 + C10 + CANCEL`, `G = (M ≥ 3)`.)*
 
 ---
 

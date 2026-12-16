@@ -132,19 +132,19 @@ Thay trực tiếp $D_1 = Q_1^+$ và $D_0 = Q_0^+$ từ bảng trạng thái k�
 ### 4.3. Phương trình rút gọn & ánh xạ lên các cổng trong Proteus
 
 1. **Giải mã 4 trạng thái (cổng AND `U3:A..C`, `U2:B`):**
-   - $S_0 = \overline{Q_1}\,\overline{Q_0}$ (`U3:A`)
-   - $S_1 = \overline{Q_1}\,Q_0$ (`U2:B`)
-   - $S_2 = Q_1\,\overline{Q_0}$ (`U3:B`)
-   - $S_3 = Q_1\,Q_0$ (`U3:C`)
+   - $S_0 = \overline{Q_1} \cdot \overline{Q_0}$ (`U3:A`)
+   - $S_1 = \overline{Q_1} \cdot Q_0$ (`U2:B`)
+   - $S_2 = Q_1 \cdot \overline{Q_0}$ (`U3:B`)
+   - $S_3 = Q_1 \cdot Q_0$ (`U3:C`)
 
 2. **Hàm kích `D1`:**
    - Nhìn cột $D_1 = 1$ ở bảng trên, ta có 3 trường hợp: `(Q1=0, Q0=0, ECN=1)`, `(Q1=1, Q0=0)`, và `(Q1=0, Q0=1, G=1)`.
    - Gom 2 trường hợp đầu đều có $\overline{Q_0}$:
-     $$D_1 = \overline{Q_0}(Q_1 + ECN) + \overline{Q_1}\,Q_0\,G$$
+     $$D_1 = \overline{Q_0}(Q_1 + ECN) + \overline{Q_1} \cdot Q_0 \cdot G$$
    - Tương ứng từng dây trung gian trên sơ đồ:
      - $a = Q_1 + ECN$ (`U4:A`)
      - $b = \overline{Q_0} \cdot a$ (`U2:A`)
-     - $G_1 = S_1 \cdot G = \overline{Q_1}\,Q_0\,G$ (`U2:C`)
+     - $G_1 = S_1 \cdot G = \overline{Q_1} \cdot Q_0 \cdot G$ (`U2:C`)
      - $D_1 = b + G_1$ (`U4:B`)
 
 3. **Hàm kích `D0`:**
